@@ -5,41 +5,64 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matryca Losu</title>
 <style>
-body{font-family:system-ui,sans-serif;background:#14101f;color:#f5f0ff;display:grid;place-items:center;min-height:100vh;margin:0;padding:20px}
-main{max-width:560px;width:100%;background:#211a33;border-radius:20px;padding:28px;box-shadow:0 20px 60px #0008}
-h1{margin-top:0}select,button{width:100%;padding:14px;border-radius:12px;border:0;font-size:17px;margin:8px 0}
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:#14101f;color:#f5f0ff;margin:0;padding:20px}
+main{max-width:760px;margin:auto;background:#211a33;border-radius:22px;padding:26px;box-shadow:0 20px 60px #0008}
+h1{margin:0 0 8px}input,button{width:100%;padding:14px;border-radius:12px;border:0;font-size:17px;margin:8px 0}
 button{background:#a78bfa;color:#171126;font-weight:700;cursor:pointer}
-#wynik{line-height:1.6;margin-top:18px}
+svg{display:block;width:min(100%,520px);height:auto;margin:18px auto}
+.punkt{fill:#2d2347;stroke:#a78bfa;stroke-width:2}.liczba{fill:#fff;font-size:24px;font-weight:700;text-anchor:middle;dominant-baseline:middle}
+.etykieta{fill:#cfc3f5;font-size:13px;text-anchor:middle}.linia{stroke:#6d5ba8;stroke-width:2}
+.karty{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.karta{background:#2a2044;border-radius:14px;padding:14px}.karta b{color:#c4b5fd}
+small{color:#cfc3f5}
 </style>
 </head>
 <body>
 <main>
 <h1>✨ Matryca Losu</h1>
-<p>Wybierz swój znak zodiaku:</p>
-<select id="znak">
-<option>Baran</option><option>Byk</option><option>Bliźnięta</option><option>Rak</option>
-<option>Lew</option><option>Panna</option><option>Waga</option><option>Skorpion</option>
-<option>Strzelec</option><option>Koziorożec</option><option>Wodnik</option><option>Ryby</option>
-</select>
-<button onclick="pokaz()">Pokaż horoskop</button>
-<div id="wynik"></div>
+<p>Wpisz datę urodzenia. Aplikacja policzy punkty A–I, centrum, ogon karmiczny i cele według reguły redukcji do 1–22.</p>
+<input type="date" id="data" value="1990-07-14">
+<button onclick="licz()">Oblicz matrycę</button>
+<div id="diagram"></div>
+<div id="wynik" class="karty"></div>
+<p><small>Matryca Losu ma charakter ezoteryczny i rozrywkowy. Traktuj ją jako inspirację do refleksji, nie prognozę.</small></p>
 </main>
 <script>
-const teksty=[
-"Dziś dobry dzień, żeby dokończyć jedną sprawę, która od dawna czeka. Nie musisz robić wszystkiego naraz.",
-"Uważaj na pośpiech. Jedna spokojna decyzja da Ci więcej niż trzy szybkie.",
-"Ktoś może Cię dziś miło zaskoczyć. Zostaw trochę miejsca na spontaniczność.",
-"Dobry dzień na rozmowę, którą odkładałeś. Krótko i szczerze będzie najlepiej.",
-"Finanse: zanim coś kupisz, sprawdź łączny koszt, nie tylko pierwszą ratę.",
-"Energia wraca. Wykorzystaj ją na ruch, muzykę albo coś, co robisz rękami.",
-"Dziś wygrywa cierpliwość. To, co wygląda na opóźnienie, może Cię uchronić przed błędem."
-];
-function pokaz(){
- const znak=document.getElementById('znak').value;
- const dzis=new Date(); const klucz=dzis.getFullYear()*372+dzis.getMonth()*31+dzis.getDate()+znak.length*7;
- document.getElementById('wynik').innerHTML='<h2>'+znak+'</h2><p>'+teksty[klucz%teksty.length]+'</p><p><small>'+dzis.toLocaleDateString('pl-PL')+'</small></p>';
+const arkana={1:"Mag",2:"Kapłanka",3:"Cesarzowa",4:"Cesarz",5:"Kapłan",6:"Kochankowie",7:"Rydwan",8:"Sprawiedliwość",9:"Pustelnik",10:"Koło Fortuny",11:"Siła",12:"Wisielec",13:"Śmierć",14:"Umiarkowanie",15:"Diabeł",16:"Wieża",17:"Gwiazda",18:"Księżyc",19:"Słońce",20:"Sąd",21:"Świat",22:"Głupiec"};
+function red(n){while(n>22){n=String(n).split('').reduce((a,c)=>a+ +c,0)}return n}
+function karta(nazwa,n,opis){return `<div class="karta"><b>${nazwa}: ${n} — ${arkana[n]}</b><br>${opis}</div>`}
+function licz(){
+ const v=document.getElementById('data').value; if(!v)return;
+ const [rok,miesiac,dzien]=v.split('-').map(Number);
+ const A=red(dzien), B=miesiac, C=red(String(rok).split('').reduce((a,c)=>a+ +c,0));
+ const D=red(A+B+C), E=red(A+B+C+D);
+ const F=red(A+B), G=red(B+C), H=red(C+D), I=red(D+A);
+ const niebo=red(B+D), ziemia=red(A+C), osobisty=red(niebo+ziemia);
+ const meska=red(F+H), zenska=red(G+I), spoleczny=red(meska+zenska), duchowy=red(osobisty+spoleczny);
+ const ogon1=red(D+E), ogon2=red(D+ogon1);
+ const poz={A:[70,260],B:[260,70],C:[450,260],D:[260,450],E:[260,260],F:[125,125],G:[395,125],H:[395,395],I:[125,395]};
+ const wart={A,B,C,D,E,F,G,H,I};
+ let svg='<svg viewBox="0 0 520 520" role="img" aria-label="Diagram Matrycy Losu">';
+ svg+='<polygon class="linia" fill="none" points="70,260 260,70 450,260 260,450"/>';
+ svg+='<polygon class="linia" fill="none" points="125,125 395,125 395,395 125,395"/>';
+ svg+='<line class="linia" x1="70" y1="260" x2="450" y2="260"/><line class="linia" x1="260" y1="70" x2="260" y2="450"/>';
+ for(const k in poz){const [x,y]=poz[k];svg+=`<circle class="punkt" cx="${x}" cy="${y}" r="34"/><text class="liczba" x="${x}" y="${y-4}">${wart[k]}</text><text class="etykieta" x="${x}" y="${y+18}">${k}</text>`}
+ svg+='</svg>';
+ document.getElementById('diagram').innerHTML=svg;
+ document.getElementById('wynik').innerHTML=
+  karta('Centrum E',E,'Główna energia i punkt komfortu.')+
+  karta('A — dzień',A,'Portret i sposób wchodzenia w sytuacje.')+
+  karta('B — miesiąc',B,'Talenty i duchowość.')+
+  karta('C — rok',C,'Sprawy materialne i działanie w świecie.')+
+  karta('D — karma',D,'Temat powracający jako lekcja.')+
+  karta('F — A+B',F,'Przekątna rodowa.')+karta('G — B+C',G,'Przekątna rodowa.')+
+  karta('H — C+D',H,'Przekątna rodowa.')+karta('I — D+A',I,'Przekątna rodowa.')+
+  `<div class="karta"><b>Ogon karmiczny: ${ogon1} – ${ogon2} – ${D}</b><br>${arkana[ogon1]} → ${arkana[ogon2]} → ${arkana[D]}</div>`+
+  karta('Cel osobisty',osobisty,`Niebo ${niebo}, Ziemia ${ziemia}.`)+
+  karta('Cel społeczny',spoleczny,`Linia męska ${meska}, żeńska ${zenska}.`)+
+  karta('Cel duchowy',duchowy,'Synteza celu osobistego i społecznego.');
 }
-pokaz();
+licz();
 </script>
 </body>
 </html>
