@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matryca Losu</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#14101f;color:#f5f0ff;display:grid;place-items:center;min-height:100vh;margin:0;padding:20px}
+main{max-width:560px;width:100%;background:#211a33;border-radius:20px;padding:28px;box-shadow:0 20px 60px #0008}
+h1{margin-top:0}select,button{width:100%;padding:14px;border-radius:12px;border:0;font-size:17px;margin:8px 0}
+button{background:#a78bfa;color:#171126;font-weight:700;cursor:pointer}
+#wynik{line-height:1.6;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<h1>✨ Matryca Losu</h1>
+<p>Wybierz swój znak zodiaku:</p>
+<select id="znak">
+<option>Baran</option><option>Byk</option><option>Bliźnięta</option><option>Rak</option>
+<option>Lew</option><option>Panna</option><option>Waga</option><option>Skorpion</option>
+<option>Strzelec</option><option>Koziorożec</option><option>Wodnik</option><option>Ryby</option>
+</select>
+<button onclick="pokaz()">Pokaż horoskop</button>
+<div id="wynik"></div>
+</main>
+<script>
+const teksty=[
+"Dziś dobry dzień, żeby dokończyć jedną sprawę, która od dawna czeka. Nie musisz robić wszystkiego naraz.",
+"Uważaj na pośpiech. Jedna spokojna decyzja da Ci więcej niż trzy szybkie.",
+"Ktoś może Cię dziś miło zaskoczyć. Zostaw trochę miejsca na spontaniczność.",
+"Dobry dzień na rozmowę, którą odkładałeś. Krótko i szczerze będzie najlepiej.",
+"Finanse: zanim coś kupisz, sprawdź łączny koszt, nie tylko pierwszą ratę.",
+"Energia wraca. Wykorzystaj ją na ruch, muzykę albo coś, co robisz rękami.",
+"Dziś wygrywa cierpliwość. To, co wygląda na opóźnienie, może Cię uchronić przed błędem."
+];
+function pokaz(){
+ const znak=document.getElementById('znak').value;
+ const dzis=new Date(); const klucz=dzis.getFullYear()*372+dzis.getMonth()*31+dzis.getDate()+znak.length*7;
+ document.getElementById('wynik').innerHTML='<h2>'+znak+'</h2><p>'+teksty[klucz%teksty.length]+'</p><p><small>'+dzis.toLocaleDateString('pl-PL')+'</small></p>';
+}
+pokaz();
+</script>
+</body>
+</html>
